@@ -3,7 +3,7 @@
 > The atomic capabilities Open Design exposes to plugins.
 > Spec: [`docs/plugins-spec.md`](plugins-spec.md) §10.
 > Source of truth: [`apps/daemon/src/plugins/atoms.ts`](../apps/daemon/src/plugins/atoms.ts).
-> Live discovery: `GET /api/atoms` (also reachable via `od atoms list --json` in a future PR).
+> Live discovery: `GET /api/atoms` or `od atoms list --json`.
 
 A **plugin** assembles atoms into ordered stages (`od.pipeline.stages[].atoms[]`).
 The Open Design daemon is responsible for resolving each atom into a system-prompt
@@ -14,14 +14,13 @@ never own the atom implementations; they only reference them by id.
 
 - **id** — what you write inside `od.pipeline.stages[*].atoms[]` and
   `od.context.atoms[]`. Stable across daemon versions.
-- **status** — `implemented` (live in v1) or `planned` (id reserved; the daemon
-  will accept it but emit a doctor warning until the matching atom is wired in).
-- **task kinds** — which of the four product scenarios (`new-generation`,
-  `code-migration`, `figma-migration`, `tune-collab`) the atom is intended for.
-  Plugins may reference an atom outside its declared task kinds, but doctor
-  flags this as suspicious.
+- **status** — `implemented` or `planned`. `od plugin doctor` warns when
+  `od.context.atoms[]` references a planned atom.
+- **task kinds** — product scenarios the atom is intended for.
 
-## Implemented atoms (v1)
+<!-- atom-catalog:start -->
+
+## Implemented atoms
 
 | id | label | task kinds |
 | --- | --- | --- |
@@ -34,23 +33,17 @@ never own the atom implementations; they only reference them by id.
 | `live-artifact` | Create / refresh live artifacts. | `new-generation`, `tune-collab` |
 | `connector` | Composio connector tool calls. | `new-generation`, `tune-collab` |
 | `critique-theater` | 5-dimension panel critique; emits the `critique.score` signal that drives devloop convergence. | all |
-
-## Planned atoms (reserved ids)
-
-These ids are reserved so plugins authored against the v1 spec do not have to
-churn names when the daemon adds the matching capability. Until promotion, the
-daemon treats references as "doctor warning" rather than "unknown atom error".
-
-| id | label | task kinds |
-| --- | --- | --- |
 | `code-import` | Clone / read existing repo. | `code-migration` |
 | `design-extract` | Extract design tokens from source code / Figma / screenshots. | `code-migration`, `figma-migration` |
 | `figma-extract` | Extract Figma node tree + tokens + assets. | `figma-migration` |
 | `token-map` | Map extracted tokens onto the active design system. | `code-migration`, `figma-migration` |
 | `rewrite-plan` | Long-running multi-file rewrite plan. | `code-migration`, `tune-collab` |
 | `patch-edit` | Small-step file patches. | `code-migration`, `tune-collab` |
+| `build-test` | Shell-out to typecheck + tests; emits build/tests.passing signals. | `code-migration` |
 | `diff-review` | Render rewrite as a reviewable diff. | `code-migration`, `tune-collab` |
-| `handoff` | Push artifact to downstream surfaces (cli / cloud / desktop). | `tune-collab` |
+| `handoff` | Push artifact to downstream surfaces (cli / cloud / desktop). | `code-migration`, `tune-collab` |
+
+<!-- atom-catalog:end -->
 
 ## How the daemon resolves an atom
 
@@ -89,7 +82,7 @@ contract.
 1. Author the atom out-of-tree as a plugin (per spec §22.5 promotion path).
 2. Once the SKILL.md / MCP tool / pipeline shape stabilises, append the
    matching row to `FIRST_PARTY_ATOMS` in `apps/daemon/src/plugins/atoms.ts`.
-3. Update this document and the spec §10 / §21 / §23 tables in the same PR.
+3. Run `node apps/daemon/scripts/sync-atom-catalog.ts --write` to refresh the catalog. Edit its descriptions and the spec §10 / §21 / §23 tables in the same PR.
 4. The atom is now reachable via:
    - `od.pipeline.stages[*].atoms[]` references in any plugin,
    - `GET /api/atoms` discovery,
