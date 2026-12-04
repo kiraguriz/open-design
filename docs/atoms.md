@@ -15,13 +15,11 @@ never own the atom implementations; they only reference them by id.
 
 - **id** — what you write inside `od.pipeline.stages[*].atoms[]` and
   `od.context.atoms[]`. Stable across daemon versions.
-- **status** — `implemented` or `planned`. Every entry in the current catalog is
-  implemented; the type remains available so a future reserved id can be
-  discovered before promotion.
-- **task kinds** — which of the four product scenarios (`new-generation`,
-  `code-migration`, `figma-migration`, `tune-collab`) the atom is intended for.
-  Plugins may reference an atom outside its declared task kinds, but doctor
-  flags this as suspicious.
+- **status** — `implemented` or `planned`. `od plugin doctor` warns when
+  `od.context.atoms[]` references a planned atom.
+- **task kinds** — product scenarios the atom is intended for.
+
+<!-- atom-catalog:start -->
 
 ## Implemented atoms
 
@@ -44,7 +42,9 @@ never own the atom implementations; they only reference them by id.
 | `patch-edit` | Small-step file patches. | `code-migration`, `tune-collab` |
 | `build-test` | Run build/typecheck/tests and produce build/test convergence signals. | `code-migration` |
 | `diff-review` | Render rewrite as a reviewable diff. | `code-migration`, `tune-collab` |
-| `handoff` | Push artifact to downstream surfaces (cli / cloud / desktop). | `tune-collab` |
+| `handoff` | Push artifact to downstream surfaces (cli / cloud / desktop). | `code-migration`, `tune-collab` |
+
+<!-- atom-catalog:end -->
 
 ## How the daemon resolves an atom
 
@@ -89,7 +89,7 @@ signals fail parsing and `od plugin doctor` reports them.
    atom under `plugins/_official/atoms/<id>/`, append the matching row to
    `FIRST_PARTY_ATOMS`, and register a worker when the daemon has a real signal
    it can observe.
-3. Update this document and the spec §10 / §21 / §23 tables in the same PR.
+3. Run `node scripts/sync-atom-catalog.ts --write` to refresh the catalog. Edit its descriptions and the spec §10 / §21 / §23 tables in the same PR.
 4. The atom is now reachable via:
    - `od.pipeline.stages[*].atoms[]` references in any plugin,
    - `GET /api/atoms` discovery,

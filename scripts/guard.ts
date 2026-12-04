@@ -5,6 +5,8 @@ import ts from "typescript";
 
 import { checkCertainExemptConsumption } from "./check-certain-exempt-consumption.ts";
 import { checkCrossAppImports } from "./check-cross-app-imports.ts";
+import { checkRetiredWorkspaces } from "./check-retired-workspaces.ts";
+import { checkFaqAnchors } from "../apps/daemon/scripts/check-faq-anchors.ts";
 import { checkPackagedLeafBoundary } from "./check-packaged-leaf-boundary.ts";
 import { checkTsNocheckImports } from "./check-ts-nocheck-imports.ts";
 import { checkDesignSystemManifests } from "./check-design-system-manifests.ts";
@@ -1350,6 +1352,8 @@ const checks: GuardCheck[] = [
   { name: "product neutrality", run: checkProductNeutrality },
   { name: "cross-app imports", run: checkCrossAppImportsOnce },
   { name: "@ts-nocheck import resolution", run: checkTsNocheckImports },
+  { name: "retired workspaces", run: () => checkRetiredWorkspaces(repoRoot) },
+  { name: "FAQ editor anchors", run: () => checkFaqAnchors(path.join(repoRoot, "skills/faq-page/example.html")) },
   { name: "test layout", run: checkTestLayout },
   { name: "scripts test-free", run: checkScriptsTestFree },
   { name: "scripts library architecture", run: checkScriptsLibraryArchitecture },

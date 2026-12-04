@@ -21,7 +21,6 @@ Follow the root `AGENTS.md` first. This file only records module-level boundarie
 
 ## Removed directories
 
-- `packages/shared` has been removed; do not restore it.
 - For new shared types, choose the boundary first: web/daemon app DTOs go in `contracts`; sidecar control-plane protocol goes in `sidecar-proto`; generic runtime code goes in `sidecar`; generic OS/process code goes in `platform`.
 
 ## Boundary checklist

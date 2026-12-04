@@ -20,12 +20,7 @@ Authoritative rules live in `AGENTS.md` and the directory-level `AGENTS.md` file
 
 ## What `pnpm guard` already checks
 
-Do not maintain a prose copy of the guard inventory here. The executable source
-of truth is [`scripts/guard.ts`](../scripts/guard.ts) and the checks it imports;
-read those files when guard coverage matters to a review. A passing guard lets a
-reviewer avoid repeating its mechanical checks, but it does not replace review
-of behavior, boundaries, migration safety, or validation that the guard does
-not encode.
+Use the [registered checks](../scripts/guard.ts) for mechanical policy. Review product relevance, ownership and evidence below.
 
 ## 1. Product relevance test
 

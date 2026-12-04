@@ -170,9 +170,8 @@ within the file as well as across files.
 
 ## Naming and tools
 
-- `specs/` files must be `*.spec.ts`; `tests/` files must be `*.test.ts`.
 - Prefer directory hierarchy over long file names. Basenames should normally be three words or fewer, such as `main.spec.ts`, `run.spec.ts`, `inspect.test.ts`, or `report.test.ts`.
-- `ui/` files must be flat `*.test.ts` Playwright tests. Do not add subdirectories, TSX, Vitest, jsdom, Testing Library, or React harness tests under `ui/`.
+- Keep Vitest, jsdom, Testing Library, and React harness tests outside `ui/`.
 - `ui/` tests must import runtime-bound `test`/`expect` from `@/playwright/suite`; use `@playwright/test` only for type imports or low-level helper modules that do not own test lifecycle.
 - E2E Vitest tests use Node APIs; do not add JSX/TSX, jsdom, or browser-component tests under `specs/` or `tests/`.
 - Web component/runtime tests belong in `apps/web/tests/`, not `e2e/ui/`.
@@ -181,18 +180,11 @@ within the file as well as across files.
 
 ## Commands
 
-Run commands from this directory:
+Use the [package scripts](package.json) for test lanes and typechecking. Run commands from this directory.
 
 ```bash
 pnpm test specs/mac.spec.ts
 pnpm test tests/tools-dev/inspect.test.ts
-pnpm test specs
-pnpm test tests
-pnpm test:p0
-pnpm test:p0p1
-pnpm test:ui:p0
-pnpm test:ui:p0p1
-pnpm typecheck
 pnpm exec tsx scripts/playwright.ts clean
 pnpm exec playwright test -c playwright.config.ts --list
 pnpm exec playwright test -c playwright.config.ts

@@ -1,0 +1,29 @@
+name: Atom catalog
+
+on:
+  pull_request:
+    paths:
+      - docs/atoms.md
+      - apps/daemon/src/plugins/atoms.ts
+      - scripts/sync-atom-catalog.ts
+      - .github/workflows/atom-catalog.yml
+  push:
+    paths:
+      - docs/atoms.md
+      - apps/daemon/src/plugins/atoms.ts
+      - scripts/sync-atom-catalog.ts
+      - .github/workflows/atom-catalog.yml
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.2
+      - uses: actions/setup-node@v6.4.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - run: node scripts/sync-atom-catalog.ts
